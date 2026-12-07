@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>供应链金融平台 · 客服工作台</title
+  ><style>
+    :root {
+      color-scheme: light;
+      --canvas: #f5f6f8;
+      --surface: #fff;
+      --subtle: #fafbfc;
+      --ink: #192438;
+      --line: #e2e5eb;
+      --blue: #2f63e8;
+      --blue-wash: #edf3ff;
+      --radius: 18px;
+      --shadow: 0 3px 14px rgb(26 39 61 / 4%);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font:
+        15px/1.6 system-ui,
+        "Microsoft YaHei UI",
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    .file-entry {
+      max-width: 420px;
+      margin: 15vh auto;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .file-entry h1 { margin: 0; font-size: 22px; }
+    .file-entry a { color: var(--blue); }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+    button {
+      background: white;
+      border: 1px solid #d5deeb;
+      border-radius: 9px;
+      padding: 7px 13px;
+      color: #294469;
+      cursor: pointer;
+    }
+    button:hover,
+    .selected {
+      background: #e8efff;
+      border-color: #789cf8;
+    }
+    .primary,
+    .customer {
+      background: var(--blue);
+      color: white;
+    }
+    button.primary:hover {
+      background: #2353cb;
+      border-color: #2353cb;
+      color: white;
+    }
+    :where(button, a, summary, input, select, textarea):focus-visible {
+      outline: 3px solid #9bb9ff;
+      outline-offset: 2px;
+    }
+    header {
+      background: var(--surface);
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 21px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header b {
+      font-size: 19px;
+    }
+    header small {
+      display: block;
+      color: #16835d;
+    }
+    .logo {
+      background: var(--blue);
+      color: white;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 23px;
+    }
+    header button {
+      margin-left: auto;
+    }
+    .phone {
+      max-width: 480px;
+      margin: auto;
+      background: var(--surface);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 540px) and (min-height: 570px) {
+      .phone {
+        height: calc(100dvh - 40px);
+        margin: 20px auto;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgb(25 36 56 / 7%);
+      }
+    }
+    .feed {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 14px;
+      overflow: auto;
+      background: var(--canvas);
+    }
+    .chat-controls {
+      flex: none;
+      background: white;
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -3px 12px rgb(25 36 56 / 3%);
+    }
+    .chat-controls .quick {
+      padding: 12px 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .chat-controls .quick[hidden] {
+      display: none;
+    }
+    .chat-controls .compose[hidden],
+    .session-ended[hidden] {
+      display: none;
+    }
+    .finish-consultation {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin: 2px 0 6px 42px;
+      padding: 4px 12px;
+      color: #245445;
+      background: #f6faf8;
+      border: 1px solid #c5dace;
+      border-radius: 22px;
+      font-size: 13px;
+    }
+    .finish-consultation::before,
+    .closed-title::before {
+      content: "";
+      width: 13px;
+      height: 7px;
+      box-sizing: border-box;
+      border-left: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(-45deg);
+    }
+    .finish-consultation:hover {
+      background: #e8f4ec;
+      border-color: #96bda6;
+    }
+    .session-ended {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px;
+      background: #fff;
+    }
+    .closed-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #315d50;
+      font-weight: 600;
+    }
+    .new-consultation {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      color: white;
+      background: #2759d9;
+      border: 1px solid #2759d9;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+    .new-consultation::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      background:
+        linear-gradient(currentColor, currentColor) center/2px 12px no-repeat,
+        linear-gradient(currentColor, currentColor) center/12px 2px no-repeat;
+    }
+    .new-consultation:hover {
+      background: #1949bd;
+    }
+    .quick button {
+      font-size: 13px;
+      padding: 7px 2px;
+      background: var(--subtle);
+      border-color: var(--line);
+      border-radius: 20px;
+    }
+    .chat-controls .compose {
+      padding: 10px 14px;
+      border-top: 1px solid #e6ebf0;
+    }
+    .chat-controls footer {
+      padding: 2px 0 7px;
+    }
+    .message-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 0 0 17px;
+    }
+    .message-line.outgoing {
+      flex-direction: row-reverse;
+    }
+    .message-content {
+      min-width: 0;
+      max-width: calc(100% - 58px);
+      display: flex;
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .outgoing .message-content {
+      align-items: flex-end;
+    }
+    .message-content .bubble {
+      max-width: 100%;
+      margin: 0;
+      border-radius: 4px 14px 14px 14px;
+    }
+    .message-content .customer {
+      border-radius: 14px 4px 14px 14px;
+    }
+    .message-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      color: #51647c;
+      font-size: 11px;
+    }
+    .message-meta button {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-size: 13px;
+    }
+    .message-feedback {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #51647c;
+    }
+    .message-feedback button {
+      border: 0;
+      background: transparent;
+      padding: 4px 5px;
+    }
+    .message-feedback.voted button[aria-pressed="false"] {
+      opacity: 0.42;
+    }
+    .message-feedback .handoff-action {
+      border: 1px solid var(--blue);
+      border-radius: 20px;
+      color: #2054ce;
+      background: #f0f5ff;
+      padding: 3px 12px;
+    }
+    .case-notice {
+      margin: 12px auto;
+      text-align: center;
+      max-width: 92%;
+      color: #52657e;
+      font-size: 13px;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      background: #d1e4fd;
+      color: #234f92;
+    }
+    .avatar-person {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      overflow: hidden;
+      border-radius: 50%;
+    }
+    .avatar-person::before,
+    .avatar-person::after {
+      content: "";
+      position: absolute;
+      background: currentColor;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .avatar-person::before {
+      width: 10px;
+      height: 10px;
+      top: 3px;
+      border-radius: 50%;
+    }
+    .avatar-person::after {
+      width: 21px;
+      height: 14px;
+      top: 15px;
+      border-radius: 50% 50% 0 0;
+    }
+    .avatar-user {
+      color: #895126;
+      background: #fae3c9;
+    }
+    .avatar-ai {
+      border-radius: 11px;
+      background: #283f77;
+    }
+    .robot-face {
+      position: relative;
+      width: 22px;
+      height: 15px;
+      border-radius: 5px;
+      background: #e9f4ff;
+    }
+    .robot-face::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      width: 4px;
+      height: 5px;
+      border-radius: 2px;
+      background: #213d71;
+      box-shadow: 8px 0 #213d71;
+    }
+    .robot-face::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 5px;
+      left: 9px;
+      top: -5px;
+      background: #a6d8ff;
+      border-radius: 2px 2px 0 0;
+    }
+    .avatar-agent {
+      border-radius: 11px;
+      background: #12675d;
+      color: #fff;
+    }
+    .headset {
+      position: relative;
+      width: 20px;
+      height: 18px;
+      border: 2px solid currentColor;
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+    }
+    .headset::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 9px;
+      width: 5px;
+      height: 8px;
+      background: currentColor;
+      border-radius: 2px;
+      box-shadow: 17px 0 currentColor;
+    }
+    .headset::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      bottom: -5px;
+      width: 10px;
+      height: 5px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      border-radius: 0 0 5px 0;
+    }
+    .phone header .avatar {
+      width: 42px;
+      height: 42px;
+    }
+    .bubble {
+      width: fit-content;
+      max-width: 91%;
+      border-radius: 14px;
+      padding: 11px 15px;
+      margin: 10px 0;
+      background: white;
+      box-shadow: 0 2px 8px #1832520a;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .customer {
+      background: var(--blue);
+      margin-left: auto;
+    }
+    .meta,
+    small {
+      font-size: 12px;
+      color: #667791;
+    }
+    .bubble button {
+      font-size: 12px;
+      padding: 2px 8px;
+      margin: 4px;
+    }
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 15px;
+    }
+    .compose,
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      flex-wrap: wrap;
+    }
+    input,
+    textarea,
+    select {
+      min-width: 0;
+      border: 1px solid #c9d4e4;
+      border-radius: 8px;
+      padding: 8px;
+      background: white;
+    }
+    input {
+      flex: 1;
+    }
+    footer {
+      text-align: center;
+      padding: 9px;
+      font-size: 11px;
+      color: #61738d;
+    }
+    a {
+      color: #315fc7;
+      cursor: pointer;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      min-height: 90vh;
+    }
+    nav {
+      background: white;
+      padding: 20px 10px;
+    }
+    nav button {
+      display: block;
+      margin: 7px 0;
+      width: 100%;
+      text-align: left;
+    }
+    main {
+      padding: 24px;
+      min-width: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(210px, 32%) 1fr;
+      gap: 16px;
+    }
+    .box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+    }
+    .row {
+      display: block;
+      text-align: left;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cards button {
+      flex: 1;
+    }
+    .cards strong {
+      display: block;
+      font-size: 26px;
+    }
+    .warn {
+      background: #fff0dc;
+    }
+    .scroll {
+      max-height: 65vh;
+      overflow: auto;
+    }
+    textarea {
+      width: 100%;
+      height: 230px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    #notice {
+      position: fixed;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #162e50;
+      color: white;
+      border-radius: 10px;
+      padding: 8px 14px;
+      z-index: 4;
+    }
+    #notice:empty {
+      display: none;
+    }
+    @media (max-width: 700px) {
+      .shell,
+      .grid {
+        display: block;
+      }
+      nav {
+        display: flex;
+        padding: 5px;
+      }
+      main {
+        padding: 10px;
+      }
+    }
+    @media print {
+      header,
+      nav,
+      .toolbar,
+      button.export {
+        display: none;
+      }
+      .shell {
+        display: block;
+      }
+    }
+  </style>
+  <div id="app"></div>
+  <section class="file-entry" hidden>
+    <h1>供应链金融客服</h1>
+    <p role="status">正在连接本机客服服务…</p>
+    <a href="http://127.0.0.1:8788/">打开客服系统</a>
+  </section>
+  <div id="notice"></div>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      root = $("#app"),
+      esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        ),
+      btn = (s, fn, cl = "") => {
+        let b = document.createElement("button");
+        b.textContent = s;
+        b.className = cl;
+        b.onclick = () =>
+          Promise.resolve(fn()).catch((err) => note(err.message));
+        return b;
+      },
+      add = (sel, ...args) => $(sel).append(btn(...args)),
+      note = (s) => {
+        $("#notice").textContent = s;
+        setTimeout(() => ($("#notice").textContent = ""), 3500);
+      },
+      fmt = (s) =>
+        new Date(s).toLocaleString("sv-SE", { timeZone: "Asia/Shanghai" }),
+      qs = ["注册资料", "注册审批时长", "融资资金方", "如何签约"];
+    let id,
+      tab = "",
+      page = 0,
+      filter = "全部",
+      docs = [],
+      messages = [],
+      chosen = "",
+      busy = false,
+      period = 7;
+    async function api(path, body) {
+      let r = await fetch(
+          "/api/" + path,
+          body
+            ? {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }
+            : {},
+        ),
+        x = await r.json();
+      if (!r.ok) throw Object.assign(Error(x.error), { status: r.status });
+      return x;
+    }
+    async function fresh() {
+      id = (await api("new", {})).id;
+      localStorage.chat = id;
+      await client();
+    }
+    async function client() {
+      tab = "";
+      if (!id) return fresh();
+      root.innerHTML =
+        '<section class="phone"><header>' +
+        avatar("人工") +
+        '<div><b>客服经理</b><small>● 在线</small></div></header><div class="feed" role="region" aria-label="对话记录"></div><div class="chat-controls"><div class="quick" aria-label="快捷问题"></div><form class="compose"><input aria-label="问题" placeholder="输入您想咨询的问题…" maxlength="2000"><button class="primary">发送</button></form><div class="session-ended" hidden><span class="closed-title" role="status">本次咨询已结束</span></div><footer><a href="#messages">运营端入口</a></footer></div></section>';
+      add(
+        ".session-ended",
+        "发起新咨询",
+        async () => {
+          if (busy) return;
+          busy = true;
+          try {
+            await fresh();
+            $(".compose input")?.focus();
+          } finally {
+            busy = false;
+          }
+        },
+        "new-consultation",
+      );
+      for (let q of qs) add(".quick", q, () => send(q));
+      $(".compose").onsubmit = (e) => {
+        e.preventDefault();
+        send($(".compose input").value).catch((e) => note(e.message));
+      };
+      try {
+        await refresh(true);
+      } catch (e) {
+        if (e.status === 404) return fresh();
+        throw e;
+      }
+    }
+    async function send(text) {
+      if (busy || !text.trim()) return;
+      busy = true;
+      try {
+        await api("send", { id, text, event: crypto.randomUUID() });
+        $(".compose input").value = "";
+        await refresh(true);
+      } finally {
+        busy = false;
+      }
+    }
+    function avatar(role) {
+      const style = role === "客户" ? "user" : role === "人工" ? "agent" : "ai";
+      const icon = {
+        user: "avatar-person",
+        agent: "headset",
+        ai: "robot-face",
+      }[style];
+      return (
+        '<span class="avatar avatar-' +
+        style +
+        '" role="img" aria-label="' +
+        esc(role) +
+        '头像"><span aria-hidden="true" class="' +
+        icon +
+        '"></span></span>'
+      );
+    }
+    function clientMessage(m) {
+      if (m.role === "系统")
+        return (
+          '<div class="case-notice" role="status">' + esc(m.text) + "</div>"
+        );
+      const outgoing = m.role === "客户";
+      return (
+        '<div class="message-line ' +
+        (outgoing ? "outgoing" : "") +
+        '">' +
+        avatar(m.role) +
+        '<div class="message-content"><div class="bubble ' +
+        (outgoing ? "customer" : "") +
+        '">' +
+        esc(m.text) +
+        '</div><div class="message-meta"><time datetime="' +
+        esc(m.time) +
+        '">' +
+        esc(fmt(m.time)) +
+        "</time></div></div></div>"
+      );
+    }
+    async function refresh(forceBottom = false) {
+      let c = await api("chat?id=" + id);
+      if (tab || !$(".feed") || c.id !== id) return;
+      let f = $(".feed");
+      const atBottom =
+          forceBottom || f.scrollHeight - f.clientHeight - f.scrollTop < 35,
+        previousTop = f.scrollTop;
+      f.innerHTML = c.msg.length
+        ? ""
+        : "<h2>您好，有什么可以帮您？</h2><p>可咨询平台注册、融资规则与签约流程。</p>";
+      for (let m of c.msg) {
+        f.insertAdjacentHTML("beforeend", clientMessage(m));
+        if (m.role === "AI" && m.feedbackAllowed !== false) {
+          let b = document.createElement("div");
+          b.className = "message-feedback" + (m.feedback ? " voted" : "");
+          f.lastElementChild.querySelector(".message-content").append(b);
+          for (let v of ["👍", "👎"]) {
+            const vote = btn(v, async () => {
+              await api("feedback", { id, message: m.id, value: v });
+              await refresh();
+            });
+            vote.setAttribute("aria-pressed", m.feedback === v);
+            b.append(vote);
+          }
+          if (m.feedback) {
+            const acknowledgment = document.createElement("span");
+            acknowledgment.setAttribute("role", "status");
+            acknowledgment.textContent =
+              m.feedback === "👎" && c.state === "AI对话"
+                ? "是否转人工？"
+                : "已记录，谢谢反馈";
+            b.append(acknowledgment);
+          }
+          if ((m.offer || m.feedback === "👎") && c.state === "AI对话")
+            b.append(btn("转人工", () => send("转人工"), "handoff-action"));
+        }
+      }
+      if (c.state === "AI对话" && c.msg.length)
+        f.append(
+          btn(
+            "已解决，结束本次咨询",
+            async () => {
+              if (busy) return;
+              busy = true;
+              try {
+                await api("resolve", { id });
+                await refresh(true);
+                $(".new-consultation")?.focus({ preventScroll: true });
+              } finally {
+                busy = false;
+              }
+            },
+            "finish-consultation",
+          ),
+        );
+      if (c.state === "待处理")
+        f.insertAdjacentHTML(
+          "beforeend",
+          c.waitingForCustomer
+            ? "<small>如需继续咨询，请直接回复。人工回复后 30 分钟内未收到您的消息将自动办结。</small>"
+            : "<small>已进入人工会话，您可以继续补充问题。</small>",
+        );
+      const closed = c.state === "AI解决" || c.state === "人工解决";
+      $(".session-ended").hidden = !closed;
+      $(".compose").hidden = closed;
+      $(".compose input").disabled = closed;
+      $(".compose input").placeholder =
+        c.state === "待处理" ? "回复人工客服…" : "输入您想咨询的问题…";
+      $(".quick").hidden = c.state !== "AI对话";
+      $(".compose button").disabled = closed;
+      f.scrollTop = atBottom ? f.scrollHeight : previousTop;
+    }
+    const labels = {
+      messages: "消息中心",
+      stats: "运营数据分析",
+      docs: "知识库配置",
+    };
+    let disposeTrend;
+    async function render() {
+      disposeTrend?.();
+      disposeTrend = null;
+      let [t, k] = location.hash.slice(1).split("/");
+      if (!labels[t]) return client();
+      tab = t;
+      operationsShell(t);
+      const panel = $("#panel");
+      try {
+        if (t === "messages") {
+          const currentMessages = await api("ops/messages");
+          if (!panel.isConnected) return;
+          messages = currentMessages;
+          inbox(k);
+        } else if (t === "docs") {
+          const currentDocs = await api("ops/docs");
+          if (!panel.isConnected) return;
+          docs = currentDocs;
+          library();
+        } else await stats(panel);
+      } catch (e) {
+        if (!panel.isConnected) return;
+        if (e.status === 403 && e.message === "请验证内部身份") {
+          $("#panel").innerHTML =
+            '<div class="box"><h3>内部身份验证</h3><input type="password" placeholder="内部登录密码" id="pw"></div>';
+          add(".box", "登录", async () => {
+            await api("login", { password: $("#pw").value });
+            await render();
+          });
+        } else {
+          $("#panel").textContent = e.message;
+          add("#panel", "重试", render);
+        }
+      }
+    }
+    function score(t) {
+      if (t.calibrated_probability != null)
+        return "意图概率 · " + Math.round(t.calibrated_probability * 100) + "%（已校准）";
+      if (t.decision_source === "规则") return "意图概率 · 关键词规则不计算概率";
+      if (t.decision_source === "百炼意图模型") return "意图概率 · 标签待校准";
+      if (t.decision_source === "模型自评")
+        return "意图概率 · 待校准" +
+          (t.model_confidence != null ? "，模型自评分 " + t.model_confidence : "");
+      return "意图概率 · 暂无";
+    }
+    let editingDoc = false;
+    function library() {
+      let d = docs.find((x) => x.name === chosen),
+        v = d?.versions.at(-1);
+      $("#panel").innerHTML =
+        '<p>知识库内容将用于客户端AI客服的回答；更新后仅对后续消息生效</p><div class="grid"><div class="box" id="rows"></div><div class="box" id="edit"><input id="name" placeholder="文档标题"><input type="file" id="file" accept=".md,.txt"><textarea id="raw" placeholder="Markdown 原文"></textarea><div id="actions"></div><pre id="preview"></pre></div></div>';
+      for (const x of docs) {
+        const latest = x.versions.at(-1);
+        const version = x.live
+          ? "在线 v" + x.live + (latest.v !== x.live ? " · 草稿 v" + latest.v : "")
+          : "草稿 / 已撤回 v" + latest.v;
+        const row = btn(
+          x.name + " · " + version,
+          () => {
+            chosen = x.name;
+            editingDoc = false;
+            library();
+          },
+          "row" + (chosen === x.name ? " selected" : ""),
+        );
+        const stamp = document.createElement("small");
+        stamp.className = "doc-update";
+        const updatedAt = x.updatedAt || latest.updatedAt;
+        stamp.textContent = "更新时间 " + (updatedAt ? fmt(updatedAt) : "--");
+        row.append(stamp);
+        $("#rows").append(row);
+      }
+      add("#rows", "新增文档", () => {
+        chosen = "";
+        editingDoc = true;
+        library();
+      });
+      $("#name").value = chosen;
+      $("#raw").value = v?.raw || "";
+      $("#name").readOnly = !editingDoc || !!d;
+      $("#raw").readOnly = !editingDoc;
+      $("#file").hidden = !editingDoc;
+      $("#file").onchange = async (e) => {
+        let f = e.target.files[0];
+        $("#name").value = f.name.replace(/\.md$/, "");
+        $("#raw").value = await f.text();
+      };
+      if (!editingDoc && d) add("#actions", "编辑", () => {
+        editingDoc = true;
+        library();
+      });
+      if (editingDoc) for (let [s, action] of [
+        ["保存草稿", "save"],
+        ["保存并发布", "savePublish"],
+      ])
+        add("#actions", s, async () => {
+          chosen = $("#name").value;
+          await api("ops/doc", {
+            name: chosen,
+            raw: $("#raw").value,
+            action,
+            baseVersion:
+              docs.find((x) => x.name === chosen)?.versions.length || 0,
+          });
+          editingDoc = false;
+          await render();
+        });
+      if (editingDoc && d) add("#actions", "取消编辑", () => {
+        editingDoc = false;
+        library();
+      });
+      if (!editingDoc && d) add("#actions", "发布最新版", async () => {
+        await api("ops/doc", { name: chosen, action: "publish", baseVersion: d.versions.length });
+        await render();
+      });
+      if (!editingDoc && d?.live) add("#actions", "作废", async () => {
+        if (!confirm("确定作废《" + chosen + "》？作废后新回答将不再使用此文档。")) return;
+        await api("ops/doc", { name: chosen, action: "withdraw", baseVersion: d.versions.length });
+        await render();
+      });
+      if (!editingDoc && d) add("#actions", "切词与版本", async () => {
+        const history = await api(
+          "ops/preview?name=" + encodeURIComponent(chosen),
+        );
+        $("#preview").textContent = JSON.stringify(history, null, 2);
+      });
+      if (!editingDoc && d) add("#actions", "草稿试问", async () => {
+        let query = prompt("输入试问");
+        if (query)
+          $("#preview").textContent = JSON.stringify(
+            await api("ops/doc", { action: "preview", query, name: chosen }),
+            null,
+            2,
+          );
+      });
+      if (!editingDoc && d?.live)
+        add("#actions", "撤回单个产品", async () => {
+          const product = prompt("输入本版本要撤回的产品全名");
+          if (!product) return;
+          await api("ops/doc", {
+            action: "withdrawProduct",
+            name: chosen,
+            product,
+            baseVersion: d.versions.length,
+          });
+          await render();
+        });
+      if (!editingDoc && d)
+        add("#actions", "调整分组与标签", async () => {
+          const history = await api(
+              "ops/preview?name=" + encodeURIComponent(chosen),
+            ),
+            latest = history.versions.at(-1);
+          const editor = document.createElement("textarea");
+          editor.setAttribute("aria-label", "片段分组");
+          editor.value = JSON.stringify(
+            latest.parts.map((p) => ({
+              lines: p.paragraph_ids,
+              product: p.product,
+              channel: p.channel,
+            })),
+            null,
+            2,
+          );
+          $("#preview").replaceChildren(
+            "合并或拆开 lines 中的原文行号，并核对产品、渠道。",
+            editor,
+            btn("保存切片草稿", async () => {
+              await api("ops/doc", {
+                action: "regroup",
+                name: chosen,
+                version: latest.v,
+                groups: JSON.parse(editor.value),
+              });
+              await render();
+            }),
+          );
+        });
+    }
+    function responseDuration(seconds) {
+      if (seconds < 0.01) return "<0.01 秒";
+      return seconds.toFixed(2) + " 秒";
+    }
+    function metricChange(index, current, previous) {
+      if (!Number.isFinite(current) || !Number.isFinite(previous)) return "--";
+      const difference = current - previous;
+      if (difference === 0) return "持平";
+      const absolute = Math.abs(difference);
+      const value = index === 0 ? absolute + " 次"
+        : index === 4 ? responseDuration(absolute)
+        : (absolute * 100 < 0.1 ? "<0.1" : (absolute * 100).toFixed(1)) + " 个百分点";
+      return (difference > 0 ? "+" : "−") + value;
+    }
+    function exportCsv(filename, rows) {
+      const csv = rows.map((row) => row.map((value) => {
+        let s = String(value ?? "");
+        if (/^[\s\u0000-\u001f]*[=+@\-\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replaceAll('"', '""') + '"';
+      }).join(",")).join("\r\n");
+      const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+    function detailRows(i, rows) {
+      if (i === 5) return [
+        ["题号", "测试问题", "标准片段数", "前 3 条命中数", "说明"],
+        ...rows.map((row) => [row.id, row.question, row.marked, row.marked ? row.recalled : "—", row.note]),
+      ];
+      const time = (value) => value ? fmt(value) : "—";
+      const headers = ["时间", "对象或问题", "状态或动作", "补充信息"];
+      const values = rows.map((row) => {
+        if (i <= 2) return [
+          time(row.start), row.enterprise || "访客",
+          stateStyles[row.state]?.[0] || row.state || "—",
+          row.msg?.findLast((m) => m.role === "客户")?.text || "—",
+        ];
+        if (i === 3) return [
+          time(row.timestamp), row.question || "—", row.route || "—",
+          row.refs?.map((ref) => ref.name + " 第" + ref.line + "行").join("；") || "—",
+        ];
+        return [time(row.time), row.text || "—", responseDuration(row.ms / 1000), "—"];
+      });
+      return [headers, ...values];
+    }
+    function showMetricDetails(panel, name, i, entries, snapshot, recall) {
+      const detail = panel.querySelector("#drill");
+      const [headers, ...rows] = detailRows(i, entries);
+      detail.innerHTML = '<div class="detail-heading-bar"><h3>' + esc(name) + '明细</h3></div>';
+      if (i === 5 && recall) {
+        const description = document.createElement("p");
+        description.className = "detail-note";
+        const versions = recall.versions.map(({ name, version }) => name + " v" + version).join("、");
+        description.textContent = "BM25 前 3 条评测命中 " + recall.recalled + " / " + recall.total +
+          " 个标准片段，共计 " + recall.questions + " 道计分题。评测时间 " + fmt(recall.generated) +
+          "。知识版本 " + versions + "。表中列出全部评测题，边界题和无标准片段的题目不计入召回率。";
+        detail.append(description);
+      }
+      if (!rows.length) {
+        detail.insertAdjacentHTML("beforeend", "<p>暂无明细</p>");
+        detail.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      detail.querySelector(".detail-heading-bar").append(btn("下载明细 CSV", async () => {
+        const result = await api("ops/export?snapshot=" + snapshot + "&i=" + i);
+        exportCsv(name + "明细.csv", detailRows(i, result.rows));
+      }));
+      detail.insertAdjacentHTML("beforeend", '<div class="detail-scroll"><table><thead><tr>' +
+        headers.map((header) => "<th scope=\"col\">" + esc(header) + "</th>").join("") +
+        '</tr></thead><tbody></tbody></table></div><div class="pager"></div>');
+      const body = detail.querySelector("tbody");
+      const pager = detail.querySelector(".pager");
+      const pageSize = 8, pages = Math.ceil(rows.length / pageSize);
+      let page = 0;
+      const previous = opButton("上一页", "prev", () => { page--; renderPage(); }, true);
+      const next = opButton("下一页", "next", () => { page++; renderPage(); }, true);
+      const count = document.createElement("span");
+      count.setAttribute("aria-live", "polite");
+      pager.append(previous, count, next);
+      function renderPage() {
+        const start = page * pageSize;
+        body.innerHTML = rows.slice(start, start + pageSize).map((row) =>
+          "<tr>" + row.map((cell) => "<td>" + esc(cell) + "</td>").join("") + "</tr>"
+        ).join("");
+        count.textContent = "第 " + (page + 1) + " / " + pages + " 页 · 共 " + rows.length + " 条";
+        previous.disabled = page === 0;
+        next.disabled = page + 1 === pages;
+      }
+      renderPage();
+      detail.scrollIntoView({ block: "nearest" });
+    }
+    async function stats(panel) {
+      const now = Date.now();
+      const days = Array.from({ length: period }, (_, i) =>
+        fmt(now - 86400000 * (period - i - 1)).slice(0, 10));
+      const r = await api("ops/stats?from=" + days[0] + "&to=" + days.at(-1)),
+        names = [
+          "会话数",
+          "AI解决率",
+          "转人工率",
+          "知识库命中率",
+          "平均响应时长",
+          "召回率",
+        ],
+        risk = [
+          r.cards[1] !== null && r.cards[1] < 0.8 ? "AI解决率低于 80%" : null,
+          r.cards[2] !== null && r.cards[2] > r.threshold ? "转人工率高于 10%" : null,
+        ].filter(Boolean);
+      if (!panel.isConnected) return;
+      $("#panel").innerHTML =
+        '<div class="analytics-toolbar"><div class="risk-banner ' +
+        (risk.length ? "has-risk" : "") +
+        '" role="status">' +
+        esc(r.cards[0] === 0 ? "当前时段暂无会话数据" : risk.length ? risk.length + " 项风险提醒 · " + risk.join("、") : "当前时段未触及风险阈值") +
+        '</div><label>统计时段 <select id="days"><option value="1">今天</option><option value="7">近七天</option><option value="30">近三十天</option></select></label></div><div class="cards"></div><p class="analytics-note">按会话创建日期统计，AI解决率与转人工率均以当前时段全部会话为分母，包含进行中的会话。平均响应时长按客户提问时间统计服务端处理时间，不含人工回复。</p><div class="box analytics-chart"><div class="chart-heading"><h3>会话量与 AI 解决率趋势</h3><div id="exports"></div></div><div id="trend"></div></div><section class="box" id="drill"></section>';
+      $("#days").value = period;
+      $("#days").onchange = (e) => {
+        period = +e.target.value;
+        render();
+      };
+      const comparisonPeriod = r.comparison
+        ? "上期 " + r.comparison.from + " 至 " + r.comparison.to
+        : "暂无上期";
+      for (const [i, name] of names.entries()) {
+        let slot = document.createElement("div");
+        $(".cards").append(slot);
+        async function loadCard() {
+          try {
+            const card = await api(
+                "ops/card?snapshot=" + r.snapshot + "&i=" + i,
+              ),
+              n = card.value;
+            const value =
+              n == null
+                ? "—"
+                : i === 0
+                  ? n
+                  : i === 4
+                    ? responseDuration(n)
+                    : (100 * n).toFixed(1) + "%";
+            const tile = btn(
+              "",
+              () => showMetricDetails(panel, name, i, card.rows, r.snapshot, r.recall),
+              (i === 1 && r.cards[1] !== null && r.cards[1] < 0.8) ||
+              (i === 2 && r.cards[2] !== null && r.cards[2] > r.threshold) ? "warn" : "",
+            );
+            tile.innerHTML =
+              "<span>" +
+              esc(name) +
+              "</span><strong>" +
+              esc(value) +
+              "</strong>" +
+              '<small class="metric-change" title="' + esc(comparisonPeriod) + '">较上期 ' +
+              esc(metricChange(i, n, r.comparison?.cards[i])) + '</small>' +
+              (i === 5 ? "<small>" + (r.recall
+                  ? esc("BM25 前 3 条评测 · " + r.recall.recalled + "/" + r.recall.total + " 片段")
+                  : "暂无评测数据") + "</small>" : "") +
+              '<small class="card-action">查看明细 →</small>';
+            slot.replaceChildren(tile);
+          } catch {
+            slot.replaceChildren(btn(names[i] + " · 重试", loadCard));
+          }
+        }
+        await loadCard();
+        if (!panel.isConnected) return;
+      }
+      const points = days.map((d) => r.trend.find((x) => x.date === d));
+      const chartContainer = panel.querySelector("#trend");
+      const chart = echarts.init(chartContainer);
+      const resize = new ResizeObserver(() => chart.resize());
+      resize.observe(chartContainer);
+      disposeTrend = () => {
+        resize.disconnect();
+        chart.dispose();
+      };
+      chart.setOption({
+        tooltip: { trigger: "axis" },
+        legend: { data: ["会话量", "AI解决率"], top: 0 },
+        grid: { top: 65, left: 62, right: 65, bottom: 40 },
+        xAxis: { type: "category", data: days },
+        yAxis: [
+          { type: "value", name: "会话量", minInterval: 1 },
+          {
+            type: "value",
+            name: "AI解决率",
+            min: 0,
+            max: 100,
+            axisLabel: { formatter: "{value}%" },
+          },
+        ],
+        series: [
+          {
+            name: "会话量",
+            type: "line",
+            data: points.map((p) => p?.count || 0),
+            color: "#285add",
+            smooth: true,
+            areaStyle: { color: "rgba(47, 99, 232, 0.12)" },
+          },
+          {
+            name: "AI解决率",
+            type: "line",
+            yAxisIndex: 1,
+            data: points.map((p) => (p ? p.rate * 100 : null)),
+            color: "#0c957f",
+            smooth: true,
+            lineStyle: { type: "dashed" },
+          },
+        ],
+      });
+      function printTrend() {
+        const frame = document.createElement("iframe");
+        frame.style.position = "fixed";
+        frame.style.width = "0";
+        frame.style.height = "0";
+        frame.style.border = "0";
+        document.body.append(frame);
+        const doc = frame.contentDocument;
+        doc.open();
+        doc.write('<!doctype html><html><head><title>会话量与 AI 解决率趋势</title><style>@page{size:landscape;margin:15mm}body{font-family:Microsoft YaHei,sans-serif}img{width:100%;height:auto}</style></head><body><h2>会话量与 AI 解决率趋势</h2><p>' + esc(days[0] + " 至 " + days.at(-1)) + '</p><img alt="会话趋势图" src="' + chart.getDataURL({ backgroundColor: "white", pixelRatio: 2 }) + '"></body></html>');
+        doc.close();
+        const picture = doc.querySelector("img");
+        frame.contentWindow.onafterprint = () => frame.remove();
+        const printChart = () => { frame.contentWindow.focus(); frame.contentWindow.print(); };
+        if (picture.complete) printChart(); else picture.onload = printChart;
+      }
+      const formats = document.createElement("select");
+      formats.setAttribute("aria-label", "导出趋势");
+      formats.innerHTML = '<option value="" disabled selected>导出趋势</option><option value="png">图片（PNG）</option><option value="pdf">PDF</option><option value="csv">CSV</option>';
+      formats.onchange = async () => {
+        const format = formats.value;
+        formats.value = "";
+        if (format === "png") {
+          const link = document.createElement("a");
+          link.download = "会话趋势.png";
+          link.href = chart.getDataURL({ backgroundColor: "white", pixelRatio: 2 });
+          link.click();
+          return;
+        }
+        if (format === "pdf") {
+          printTrend();
+          return;
+        }
+        try {
+          const { trend } = await api("ops/export?snapshot=" + r.snapshot + "&scope=trend");
+          exportCsv("会话趋势.csv", [
+            ["日期", "会话量", "AI解决率"],
+            ...days.map((day) => {
+              const point = trend.find((x) => x.date === day);
+              return [day, point?.count ?? 0, point ? (point.rate * 100) + "%" : ""];
+            }),
+          ]);
+        } catch (error) {
+          note(error.message);
+        }
+      };
+      panel.querySelector("#exports").append(formats);
+    }
+    async function openLocalService() {
+      const entry = $(".file-entry");
+      const link = entry.querySelector("a");
+      link.hash = location.hash;
+      entry.hidden = false;
+      try {
+        await fetch(link.href, {
+          method: "HEAD",
+          mode: "no-cors",
+          credentials: "omit",
+          cache: "no-store",
+          signal: AbortSignal.timeout(2500),
+        });
+        location.replace(link.href);
+      } catch {
+        entry.querySelector("p").textContent =
+          "请确认已在项目目录运行 npm start，然后点击下方入口。若启动时更改了端口，请打开终端显示的网址。";
+      }
+    }
+    async function startApp() {
+      id = localStorage.chat;
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "/operations.css";
+      document.head.append(css);
+      await Promise.all(["/operations.js", "/echarts.js"].map((src) =>
+        new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.onload = resolve;
+          script.onerror = () => reject(Error("页面资源加载失败，请刷新重试。"));
+          script.src = src;
+          document.head.append(script);
+        })
+      ));
+      onhashchange = () => render().catch((e) => note(e.message));
+      await render();
+      setInterval(() => {
+        if (!tab && !busy && id && document.visibilityState === "visible")
+          refresh().catch(() => {});
+        if (tab === "messages" && document.visibilityState === "visible")
+          syncOpenInbox().catch(() => {});
+      }, 4000);
+    }
+    if (location.protocol === "file:") openLocalService();
+    else startApp().catch((e) => note(e.message));
+  </script>
+</html>
